@@ -242,3 +242,4 @@
 2026-12-11 16:51 (Zagreb) | GitHub | broj zapisa u E: 192 | zadnji zapis: 10.12 21:55 | zapisa bez punog teksta: 0 | Facebook zadatak: bio isključen (device_absent), uključivanje nije uspjelo: update_trigger odbijen u zakazanom pokretanju (traži odobrenje korisnika)
 2026-12-11 18:51 (Zagreb) | GitHub | broj zapisa u E: 192 | zadnji zapis: 10.12 21:55 | zapisa bez punog teksta: 0 | Facebook zadatak: uključen
 2026-12-11 20:51 (Zagreb) | GitHub | broj zapisa u E: 192 | zadnji zapis: 10.12 21:55 | zapisa bez punog teksta: 0 | Facebook zadatak: uključen
+2026-12-11 22:51 (Zagreb) | GitHub | broj zapisa u E: 192 | zadnji zapis: 10.12 21:55 | zapisa bez punog teksta: 0 | Facebook zadatak: bio isključen (device_absent), uključivanje nije uspjelo: potrebno odobrenje korisnika
