@@ -277,3 +277,4 @@
 2026-12-14 14:51 (Zagreb) | GitHub | broj zapisa u E: 193 | zadnji zapis: 12.12 12:26 | zapisa bez punog teksta: 0 | Facebook zadatak: uključen
 2026-12-14 16:51 (Zagreb) | GitHub | broj zapisa u E: 193 | zadnji zapis: 12.12 12:26 | zapisa bez punog teksta: 0 | Facebook zadatak: uključen
 2026-12-14 18:51 (Zagreb) | GitHub | broj zapisa u E: 193 | zadnji zapis: 12.12 12:26 | zapisa bez punog teksta: 0 | Facebook zadatak: uključivanje nije uspjelo (bio isključen, suspension_reason device_absent; update_trigger: u zakazanom pokretanju promjena zadatka traži odobrenje korisnika)
+2026-12-14 20:51 (Zagreb) | GitHub | broj zapisa u E: 193 | zadnji zapis: 12.12 12:26 | zapisa bez punog teksta: 0 | Facebook zadatak: uključivanje nije uspjelo (bio isključen, suspension_reason device_absent; update_trigger: u zakazanom pokretanju promjena zadatka traži odobrenje korisnika)
