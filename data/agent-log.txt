@@ -312,3 +312,4 @@
 2026-12-17 12:51 (Zagreb) | GitHub | broj zapisa u E: 195 | zadnji zapis: 16.12 22:00 | zapisa bez punog teksta: 0 | Facebook zadatak: uključen
 2026-12-17 14:51 (Zagreb) | GitHub | broj zapisa u E: 195 | zadnji zapis: 16.12 22:00 | zapisa bez punog teksta: 0 | Facebook zadatak: uključen
 2026-12-17 16:51 (Zagreb) | GitHub | broj zapisa u E: 195 | zadnji zapis: 16.12 22:00 | zapisa bez punog teksta: 0 | Facebook zadatak: uključen
+2026-12-17 18:51 (Zagreb) | GitHub | broj zapisa u E: 195 | zadnji zapis: 16.12 22:00 | zapisa bez punog teksta: 0 | Facebook zadatak: isključen (device_absent), uključivanje nije uspjelo: update_trigger u zakazanom pokretanju traži odobrenje korisnika
