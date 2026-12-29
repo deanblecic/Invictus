@@ -9,7 +9,7 @@
    Namjerno samo tamna tema, kao njegovi reelovi i naslovna fotografija. */
 :root{
   --paper:#0a0c10; --sheet:#12151b; --ink:#f3efe7; --muted:#9a9890; --rule:#262a31;
-  --track:#e8a23e; --land:#1d2026; --sea:#0d1219; --coast:#4a4f58; --grid:#151b24; --chip:#1a1e25;
+  --track:#e8a23e; --land:#1d2026; --sea:#a9cbe0; --coast:#4a4f58; --grid:#151b24; --chip:#1a1e25;
   --f-head:"Archivo Black","Arial Black",Impact,sans-serif;
   --f-classic:"Cinzel","Trajan Pro",Georgia,serif;
   --f-display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
@@ -54,21 +54,27 @@ h1{font-family:var(--f-classic);font-weight:600;font-size:clamp(46px,11vw,112px)
 .mapbox.drag{cursor:grabbing}
 .mapbox svg{display:block;width:100%;height:100%}
 .mapbox text{font-family:var(--f-body);font-weight:600;pointer-events:none}
-.land{fill:var(--land);stroke:var(--coast);stroke-width:.8px;vector-effect:non-scaling-stroke}
-.border{fill:none;stroke:var(--coast);stroke-width:.6px;stroke-dasharray:3 3;opacity:.5;vector-effect:non-scaling-stroke}
-.grat{stroke:var(--grid);stroke-width:1px;vector-effect:non-scaling-stroke}
-.trackline{fill:none;stroke:var(--track);stroke-width:2.4px;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px rgba(232,162,62,.45))}
+.land{fill:none;stroke:rgba(52,64,76,.55);stroke-width:.7px;vector-effect:non-scaling-stroke}
+.relief image{image-rendering:auto}
+.border{fill:none;stroke:#6b4f3a;stroke-width:.8px;stroke-dasharray:4 3;opacity:.55;vector-effect:non-scaling-stroke}
+.grat{stroke:rgba(255,255,255,.38);stroke-width:1px;vector-effect:non-scaling-stroke}
+.trackline{fill:none;stroke:#d9480f;stroke-width:2.6px;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.9)) drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 .stop{cursor:pointer}
-.stop circle{fill:var(--sea);stroke:var(--track);stroke-width:2px;vector-effect:non-scaling-stroke}
-.stop.end circle{fill:var(--track)}
-.stop.sel circle{fill:var(--ink);stroke:var(--track)}
-.stop text{fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round}
-.stop.atsea text{stroke:var(--sea)}
+.stop circle{fill:#fff;stroke:#d9480f;stroke-width:2px;vector-effect:non-scaling-stroke}
+.stop.end circle{fill:#d9480f;stroke:#fff}
+.stop.sel circle{fill:#1b2430;stroke:#fff}
+.stop text{fill:#1b2430;paint-order:stroke;stroke:rgba(255,255,255,.92);stroke-width:3px;stroke-linejoin:round}
+.stop.atsea text{fill:#0f3550}
 .aisline{fill:none;stroke:#5ec8f2;stroke-width:2px;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}
 .aiszone{fill:rgba(94,200,242,.12);stroke:rgba(94,200,242,.6);stroke-width:1px;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
 .stop.ais circle{fill:#5ec8f2;stroke:#e9f8ff}
-.stop.ais text{fill:#bfe9fb}
-.sealbl{fill:#6f7680;font-family:var(--f-display)!important;font-style:italic;font-weight:500}
+.stop.ais text{fill:#0b5f86}
+.stop.ais circle{stroke:#0b5f86}
+.lbl{paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+.lbl.ocean{fill:#2c5f84;font-family:var(--f-display)!important;font-style:italic;font-weight:600;letter-spacing:.25em;stroke:rgba(214,234,245,.7)}
+.lbl.sea{fill:#2f6489;font-family:var(--f-display)!important;font-style:italic;font-weight:600;letter-spacing:.06em;stroke:rgba(214,234,245,.75)}
+.lbl.country{fill:#4b3b2c;font-family:var(--f-body)!important;font-weight:600;letter-spacing:.16em;stroke:rgba(255,250,240,.75)}
+.lbl.island{fill:#2b2b2b;font-family:var(--f-body)!important;font-style:italic;font-weight:600;stroke:rgba(255,255,255,.8)}
 .zoom{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:10px;display:grid;gap:4px}
 .zoom button{width:34px;height:34px;padding:0;font-size:18px;line-height:1;background:var(--sheet)}
 .info{position:absolute;left:10px;bottom:10px;right:56px;max-width:360px;background:rgba(10,12,16,.92);border:1px solid var(--rule);padding:12px 14px;display:grid;gap:4px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
@@ -653,6 +659,17 @@ const unwrap=arr=>{let prev=null;return arr.map(lo=>{if(prev!==null){while(lo-pr
 const SLON=unwrap(S.map(s=>s[2]));
 // karta cijelog svijeta: mreža svakih 10°, kopno svijeta (Natural Earth 1:50 000 000) i detaljnije kopno od Jadrana do Kanara (LAND)
 const WX0=X(-180),WX1=X(180),WY0=Y(84),WY1=Y(-80);
+// RELJEF: Natural Earth shaded relief, ekvidistantna projekcija rastegnuta u kartu
+const KX=COSF*SC,gRel=mk("g",{class:"relief"},g0);
+mk("image",{href:"rel/world.jpg",x:X(-180),y:Y(90),width:360*KX,height:180*SC,preserveAspectRatio:"none"},gRel);
+const gTiles=mk("g",{},gRel),tilesOn=new Set();
+function loadTiles(){ // detaljniji reljef (20° × 20°) samo za ono što se vidi i tek kod većeg približavanja
+  if(MAPW/vb.w<0.45)return;
+  const lonL=vb.x/KX-19,lonR=(vb.x+vb.w)/KX-19,latT=47.2-vb.y/SC,latB=47.2-(vb.y+vb.h)/SC;
+  for(let i=Math.floor((lonL+180)/20);i<=Math.floor((lonR+180)/20);i++){const ii=((i%18)+18)%18;
+    for(let j=Math.max(0,Math.floor((90-latT)/20));j<=Math.min(8,Math.floor((90-latB)/20));j++){const k=ii+"_"+j;if(tilesOn.has(k))continue;tilesOn.add(k);
+      mk("image",{href:"rel/t"+k+".jpg",x:X(-180+20*ii)-.3,y:Y(90-20*j)-.3,width:20*KX+.6,height:20*SC+.6,preserveAspectRatio:"none"},gTiles);}}
+}
 for(let lon=-180;lon<=180;lon+=10)mk("line",{class:"grat",x1:X(lon),x2:X(lon),y1:WY0,y2:WY1},g0);
 for(let lat=-80;lat<=80;lat+=10)mk("line",{class:"grat",x1:WX0,x2:WX1,y1:Y(lat),y2:Y(lat)},g0);
 // LAND pokriva pravokutnik lon -19..24, lat 25..48,2; svjetsko kopno crta se samo izvan njega
@@ -660,7 +677,7 @@ const RB={x0:X(-19),x1:X(24),y0:Y(48.2),y1:Y(25)};
 const defs=mk("defs",{});const cp=mk("clipPath",{id:"izvanLAND"},defs);
 mk("path",{"clip-rule":"evenodd",d:`M${WX0-50} ${WY0-50}H${WX1+50}V${WY1+50}H${WX0-50}Z M${RB.x0} ${RB.y0}H${RB.x1}V${RB.y1}H${RB.x0}Z`},cp);
 const gWorld=mk("g",{"clip-path":"url(#izvanLAND)"},g0);
-fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-50m.json").then(r=>r.json()).then(t=>{
+fetch("land-50m.json").then(r=>r.json()).then(t=>{
   const tr=t.transform,arcs=t.arcs.map(a=>{let x=0,y=0;return a.map(p=>tr?(x+=p[0],y+=p[1],[x*tr.scale[0]+tr.translate[0],y*tr.scale[1]+tr.translate[1]]):p);});
   let d="";
   const ring=r=>{let pts=[];r.forEach(i=>{const a=i<0?arcs[~i].slice().reverse():arcs[i];pts=pts.length?pts.concat(a.slice(1)):a.slice();});
@@ -678,8 +695,27 @@ mk("path",{class:"land",d:LAND,style:"stroke:none"},g0);
   for(let i=1;i<q.length;i++){if(onEdge(q[i-1],q[i])){pen=false;continue;}if(!pen){c+="M"+q[i-1][0]+" "+q[i-1][1];pen=true;}c+="L"+q[i][0]+" "+q[i][1];}});
  mk("path",{class:"land",d:c,style:"fill:none"},g0);}
 mk("path",{class:"border",d:BORD},g0);
-const seas=[["Jadransko more",43.0,15.6,1],["Jonsko more",37.6,18.6,1],["Tirensko more",39.9,12.4,1],["Ligursko more",43.6,8.6,1],["Balearsko more",40.4,2.5,1],["Alboransko more",35.95,-3.6,1],["Atlantski ocean",32.5,-15.5,1]];
-const sealbls=seas.map(([t,la,lo])=>{const e=mk("text",{class:"sealbl",x:X(lo),y:Y(la),"text-anchor":"middle"},g0);e.textContent=t;return e;});
+// nazivi na karti: [naziv, lat, lon, vrsta, od zuma, do zuma]
+const LBL=[
+["Atlantski ocean",24,-42,"ocean",0,9],["Atlantski ocean",34,-17.5,"ocean",1.2,9],["Tihi ocean",5,-130,"ocean",0,9],["Indijski ocean",-20,78,"ocean",0,9],["Sjeverni ledeni ocean",80,0,"ocean",0,9],
+["Sredozemno more",34.4,18.5,"sea",0.35,1.4],["Karipsko more",15,-74,"sea",0.3,9],["Meksički zaljev",25,-90,"sea",0.3,9],["Sargaško more",28,-62,"sea",0.3,9],["Biskajski zaljev",45.3,-4.5,"sea",0.6,9],["Crno more",43.3,34,"sea",0.4,9],["Egejsko more",38.6,25.2,"sea",0.6,9],
+["Jadransko more",43.0,15.6,"sea",1,9],["Jonsko more",37.6,18.6,"sea",0.9,9],["Tirensko more",39.9,12.4,"sea",0.9,9],["Ligursko more",43.6,8.6,"sea",1.2,9],["Balearsko more",40.4,2.5,"sea",1.2,9],["Alboransko more",35.95,-3.6,"sea",1.6,9],
+["Hrvatska",45.15,15.75,"country",0.35,9],["Slovenija",46.15,14.8,"country",1.2,9],["Bosna i Hercegovina",44.2,17.8,"country",1,9],["Crna Gora",42.8,19.25,"country",1.6,9],["Albanija",41.0,20.0,"country",1.2,9],["Srbija",44.0,20.8,"country",1,9],
+["Italija",42.6,12.9,"country",0.35,9],["Grčka",39.5,22.0,"country",0.35,9],["Francuska",46.5,2.5,"country",0.3,9],["Španjolska",40.0,-3.7,"country",0.3,9],["Portugal",39.6,-8.0,"country",0.5,9],["Njemačka",51,10,"country",0.4,9],["Austrija",47.4,14.5,"country",0.8,9],["Švicarska",46.8,8.2,"country",1,9],["Turska",39,35,"country",0.3,9],
+["Maroko",31.5,-6.5,"country",0.3,9],["Alžir",29,3,"country",0.3,9],["Tunis",34,9.5,"country",0.6,9],["Libija",27,17,"country",0.3,9],["Egipat",26,30,"country",0.3,9],["Zapadna Sahara",24.5,-13,"country",0.6,9],["Mauritanija",20,-10.5,"country",0.3,9],["Senegal",15.2,-14.6,"country",0.5,9],["Mali",17.5,-2,"country",0.3,9],["Gambija",13.45,-15.4,"country",1.6,9],["Gvineja Bisau",12.0,-15.0,"country",1.6,9],
+["Zelenortski otoci",17.6,-24.2,"country",0.3,1.6],["Kanarski otoci",29.6,-16.0,"country",0.3,1.6],["Azori",38.6,-28,"island",0.3,9],["Madeira",32.75,-16.95,"island",0.6,9],
+["SAD",38,-98,"country",0,9],["Kanada",58,-102,"country",0,9],["Meksiko",23.5,-102,"country",0.15,9],["Kuba",21.8,-79,"country",0.3,9],["Bahami",24.6,-76.5,"country",0.5,9],["Jamajka",18.15,-77.3,"country",0.6,9],["Haiti",19.1,-72.6,"country",0.6,9],["Dominikanska Republika",18.85,-70.3,"country",0.6,9],["Portoriko",18.25,-66.5,"country",0.6,9],
+["Venezuela",7,-66,"country",0.3,9],["Kolumbija",4,-73,"country",0.3,9],["Gvajana",5,-59,"country",0.6,9],["Brazil",-10,-52,"country",0,9],["Mali Antili",15.5,-64.6,"sea",0.5,2],
+["Trinidad i Tobago",10.75,-61.25,"country",1,9],["Barbados",13.17,-59.55,"island",1,9],["Grenada",12.1,-61.68,"island",1.5,9],["Sveti Vincent i Grenadini",13.25,-61.2,"island",1.5,9],["Sveta Lucija",13.9,-60.97,"island",1.5,9],["Martinik",14.65,-61.0,"island",1.5,9],["Dominika",15.42,-61.35,"island",1.5,9],["Gvadalupa",16.2,-61.55,"island",1.5,9],["Antigva",17.08,-61.8,"island",2,9],["Carriacou",12.48,-61.45,"island",5,9],["Mustique",12.88,-61.19,"island",5,9],["Bequia",13.0,-61.23,"island",5,9],
+["Krk",45.08,14.6,"island",3,9],["Cres",44.85,14.35,"island",3,9],["Lošinj",44.55,14.45,"island",4,9],["Rab",44.77,14.78,"island",4,9],["Pag",44.5,15.0,"island",3,9],["Dugi otok",44.0,15.0,"island",4,9],["Brač",43.32,16.6,"island",3,9],["Hvar",43.1,16.5,"island",3,9],["Korčula",42.95,16.9,"island",3,9],["Vis",43.05,16.18,"island",3,9],["Mljet",42.75,17.5,"island",3,9],["Lastovo",42.75,16.85,"island",4,9],
+["Krf",39.6,19.9,"island",1.6,9],["Kefalonija",38.25,20.55,"island",2.2,9],["Zakintos",37.8,20.8,"island",2.2,9],["Kreta",35.25,24.9,"island",0.6,9],["Cipar",35,33,"island",0.5,9],["Malta",35.9,14.4,"island",1.6,9],
+["Sicilija",37.5,14.1,"island",0.6,9],["Sardinija",40.1,9.0,"island",0.6,9],["Korzika",42.15,9.1,"island",0.8,9],["Elba",42.78,10.25,"island",3,9],["Mallorca",39.62,2.98,"island",1,9],["Menorca",39.95,4.08,"island",1.6,9],["Ibiza",38.98,1.43,"island",1.6,9],["Formentera",38.7,1.45,"island",3,9],
+["Lanzarote",29.05,-13.6,"island",1.6,9],["Fuerteventura",28.4,-14.0,"island",1.6,9],["Gran Canaria",27.95,-15.6,"island",1.6,9],["Tenerife",28.27,-16.6,"island",1.6,9],["La Gomera",28.1,-17.2,"island",3,9],["La Palma",28.65,-17.85,"island",2.2,9],["El Hierro",27.75,-18.0,"island",3,9],
+["Santo Antão",17.07,-25.17,"island",1.6,9],["São Vicente",16.85,-24.97,"island",1.6,9],["São Nicolau",16.6,-24.25,"island",2.2,9],["Sal",16.73,-22.93,"island",1.6,9],["Boa Vista",16.1,-22.8,"island",1.6,9],["Maio",15.2,-23.15,"island",2.2,9],["Santiago",15.08,-23.62,"island",1.6,9],["Fogo",14.93,-24.38,"island",2.2,9],["Brava",14.85,-24.7,"island",3,9]
+];
+const LSZ={ocean:17,sea:13,country:11,island:11.5};
+const lbls=LBL.map(([t,la,lo,k,z0,z1])=>{const e=mk("text",{class:"lbl "+k,x:X(lo),y:Y(la),"text-anchor":"middle"},g0);e.textContent=k==="country"||k==="ocean"?t.toUpperCase():t;return {e,k,z0,z1};});
+const sealbls=[];
 // plovni put: imena luka i točke skretanja [lat,lon]
 const ROUTE=["Marina Punat",[44.99,14.6],[44.8,14.62],[44.55,14.72],[44.33,14.92],[44.2,15.08],"Kod Zadra",[43.95,15.33],[43.75,15.55],[43.6,15.8],[43.52,15.9],"Rogoznica",[43.47,16.08],[43.48,16.3],"Split",[43.37,16.42],"Hvarski kanal",[43.205,16.66],"Jelsa",[43.215,16.55],[43.22,16.32],[43.1,16.24],[42.9,16.45],[42.71,16.72],"Skrivena Luka, Lastovo",[42.7,16.98],[42.665,17.4],[42.69,17.76],"Šipan","Dubrovnik",[42.55,18.3],[42.415,18.52],[42.45,18.585],[42.475,18.68],"Kotor",[42.475,18.68],[42.44,18.57],[42.37,18.55],[42.32,18.72],"Sveti Nikola, Budva","Bar",[41.6,19.3],[41.0,19.33],[40.57,19.38],[40.47,19.45],[40.52,19.31],[40.42,19.24],[40.26,19.33],"Dhërmi","Green Coast","Porto Palermo","Sarandë",[39.78,20.02],"Agios Stefanos, Krf","Acharavi",[39.815,19.7],[39.79,19.62],"Porto Timoni","Ermones","Agios Gordios",[39.43,19.86],[39.34,20.13],[39.48,20.06],"Krf",[39.5,20.03],"Antipaxos",[38.95,20.6],"Lefkada",[38.78,20.73],[38.7,20.74],[38.62,20.72],"Sivota, Lefkas",[38.62,20.72],"Nydri","Meganisi","Kastos","Atokos",[38.4,20.76],"Vathy, Itaka",[38.4,20.76],[38.45,20.64],"Fiskardo","Sivota, Lefkas",[38.62,20.72],[38.7,20.74],[38.78,20.73],"Lefkada","Two Rock Bay","Lefkada",[38.95,20.62],[39.25,20.25],[39.52,20.04],[39.645,19.95],[39.78,19.99],[39.83,19.85],[39.86,19.55],"Othonoi","Santa Maria di Leuca","Badolato",[38.1,16.32],[37.87,16.07],[37.9,15.73],"Čekanje struje, Kalabrija","Scilla",[38.6,15.78],"Tropea","Scalea",[39.97,15.22],[40.24,14.86],[40.58,14.42],"Positano",[40.6,14.4],[40.53,14.24],"Santo Stefano","Ponza","Porto Turistico di Roma","Ušće Tibera","Civitavecchia","Porto Ercole",[42.36,11.09],"Monte Argentario","Giglio",[42.7,10.03],[42.83,10.15],"Marciana Marina, Elba","Capraia","Marina di Pisa",[44.0,9.86],"Le Grazie","Portovenere",[44.03,9.83],"Sestri Levante","Portofino","Kod Cap Corsea","Île Rousse, Korzika","Sredozemlje",[39.86,4.33],"Mahón, Menorca",[39.86,4.33],"Porto Petro, Mallorca",[39.24,3.05],[39.4,2.72],[39.47,2.42],"Port d'Andratx",[39.15,1.35],"Cala Tarida, Ibiza",[38.84,1.27],"Altea",[38.33,-0.35],[37.6,-0.63],"Puerto de Mazarrón",[37.35,-1.55],[36.95,-1.85],[36.68,-2.19],"Aguadulce","Kod Málage","La Línea, Gibraltar",[36.1,-5.33],[36.03,-5.38],"Gibraltarski tjesnac","Tanger",[35.86,-5.84],[35.8,-6.0],"Atlantik, 1. dan","Atlantik, 2. dan","Atlantik, 3. dan","Atlantik, 4. dan","Kod Lanzarotea","Las Palmas, Gran Canaria",[28.19,-15.6],[28.12,-15.76],"La Aldea de San Nicolás","Los Cristianos, Tenerife","Las Galletas, Tenerife",[27.9,-16.75],"Prema Cabo Verdeu, 1. dan","Prema Cabo Verdeu, 3. dan","Rekord od 12,5 čvorova","Rekord od 13,8 čvorova","Rekord od 16,4 čvora",[17.05,-24.97],"Mindelo, São Vicente",[16.89,-25.04],[16.82,-25.12],"Isplovljavanje prema Karibima","Atlantik prema Karibima, 3. dan","Atlantik prema Karibima, 5. dan","Četiri mjeseca od Punta","902 milje do Grenade","Sveti Nikola na Atlantiku","Još jedna noć do Kariba",[11.95,-61.6],"St. George's, Grenada",[12.1,-61.79],[12.25,-61.71],[12.41,-61.55],"Sandy Island, Carriacou",[12.55,-61.47],[12.585,-61.415],[12.535,-61.395],[12.6,-61.37],"Tobago Cays",[12.66,-61.39],[12.73,-61.375],[12.83,-61.24],"Mustique"];
 const way0=ROUTE.map(r=>{if(typeof r==="string"){const s=S.find(x=>x[0]===r);if(!s)console.warn(r);return [s[1],s[2]];}return r;});
@@ -738,7 +774,8 @@ function apply(){
     o.t.setAttribute("font-size",12*px);o.t.setAttribute("x",+o.c.getAttribute("cx")+7*px);o.t.setAttribute("y",+o.c.getAttribute("cy")+4*px);
     o.t.style.strokeWidth=3*px;
   });
-  sealbls.forEach(e=>e.setAttribute("font-size",15*px));
+  lbls.forEach(o=>{const on=z>=o.z0&&z<o.z1;o.e.style.display=on?"":"none";if(on){o.e.setAttribute("font-size",LSZ[o.k]*px);if(o.k==="island")o.e.setAttribute("dy",-9*px);o.e.style.strokeWidth=3*px;}});
+  loadTiles();
 }
 const WC=X((Math.min(...SLON)+Math.max(...SLON))/2); // prikaz se vrti oko sredine rute
 function clamp(){
